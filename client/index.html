@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>몇 문장으로 이력서 만들기 - 자동 이력서 생성기</title>
+    <meta name="description" content="간단한 텍스트 입력으로 전문적인 이력서를 자동 생성하는 도구입니다. 한국어 자연어 처리를 통해 개인정보를 추출하고 실시간 미리보기를 제공합니다.">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      @media print {
+        body { background: white !important; }
+        .no-print { display: none !important; }
+        .card { border: none !important; box-shadow: none !important; }
+        .preview { padding: 0 !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script type="text/javascript" src="https://replit.com/public/js/replit-dev-banner.js"></script>
+  </body>
+</html>
