@@ -160,7 +160,7 @@ export default function Home() {
                 </div>
                 <div>
                   <CardTitle className="text-lg font-semibold text-slate-900">자연어 입력</CardTitle>
-                  <p className="text-sm text-slate-500">몇 문장으로 자신을 소개해주세요. AI가 자동으로 이력서를 생성합니다.</p>
+                  <p className="text-sm text-slate-500">경력, 기술, 경험, 목표 등을 자유롭게 작성해주세요. 구조화된 자기소개서로 자동 변환됩니다.</p>
                 </div>
               </div>
             </CardHeader>
@@ -168,9 +168,9 @@ export default function Home() {
               <Textarea
                 value={freeText}
                 onChange={(e) => setFreeText(e.target.value)}
-                rows={6}
+                rows={8}
                 className="resize-none border-slate-300 focus:border-purple-500 focus:ring-purple-500"
-                placeholder="예: 5년 경력의 프론트엔드 개발자입니다. React와 TypeScript에 능숙하며, 사용자 경험 개선에 관심이 많습니다. 이전 회사에서 웹 애플리케이션 성능을 30% 향상시킨 경험이 있습니다. 서울 거주하며, 연락처는 010-1234-5678, 이메일은 developer@example.com 입니다."
+                placeholder="예시: 5년 경력의 백엔드 개발자입니다. Java와 Spring 프레임워크에 능숙하며 대용량 데이터 처리 경험이 있습니다. 이전 회사에서 서버 성능을 40% 개선한 프로젝트를 담당했습니다. MSA 구조 설계와 클라우드 배포에 관심이 많습니다. 새로운 기술을 배우는 것을 좋아하며 팀과의 협업을 중시합니다. 서울 거주, 연락처 010-1234-5678, 이메일 dev@example.com"
               />
 
               <div className="flex flex-col sm:flex-row gap-3">
@@ -318,12 +318,12 @@ export default function Home() {
                     name="summary"
                     render={({ field }) => (
                       <FormItem className="md:col-span-2">
-                        <FormLabel className="text-sm font-medium text-slate-700">자기소개 요약</FormLabel>
+                        <FormLabel className="text-sm font-medium text-slate-700">자기소개서</FormLabel>
                         <FormControl>
                           <Textarea
-                            rows={4}
-                            placeholder="주요 경력과 강점을 간단히 요약해주세요..."
-                            className="resize-none border-slate-300 focus:border-blue-500 focus:ring-blue-500"
+                            rows={8}
+                            placeholder="자기소개서를 작성하세요. 지원 동기, 주요 경력, 보유 기술, 목표 등을 포함해 주세요..."
+                            className="resize-none border-slate-300 focus:border-blue-500 focus:ring-blue-500 font-mono text-sm"
                             {...field}
                           />
                         </FormControl>
@@ -390,14 +390,24 @@ export default function Home() {
                   </div>
                 </div>
 
-                {/* Summary Section */}
+                {/* Cover Letter Section */}
                 <div className="mb-6">
                   <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center">
                     <UserCircle className="w-5 h-5 mr-2 text-blue-600" />
-                    자기소개
+                    자기소개서
                   </h2>
-                  <div className="text-slate-700 leading-relaxed">
-                    {resumeData.summary || "자기소개를 입력하거나 자연어 입력을 통해 자동 생성하세요."}
+                  <div className="text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    {resumeData.summary ? (
+                      <div className="whitespace-pre-line text-sm">
+                        {resumeData.summary}
+                      </div>
+                    ) : (
+                      <div className="text-slate-500 italic">
+                        자연어 입력을 통해 자기소개서를 자동 생성하거나 직접 입력하세요.
+                        <br />
+                        예시: "5년 경력의 프론트엔드 개발자입니다. React와 TypeScript에 능숙하며..."
+                      </div>
+                    )}
                   </div>
                 </div>
 

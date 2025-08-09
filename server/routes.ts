@@ -176,11 +176,93 @@ function parseNaturalLanguage(text: string) {
   ];
   result.location = locations.find(location => clean.includes(location)) || "";
 
-  // Extract summary (first sentence)
-  const summaryMatch = clean.split(/[。.?!?]/)[0];
-  if (summaryMatch) {
-    result.summary = summaryMatch.trim();
-  }
+  // Create structured cover letter from the text
+  result.summary = createCoverLetter(clean, result.title);
 
   return result;
+}
+
+function createCoverLetter(text: string, jobTitle: string): string {
+  const sentences = text.split(/[。.!?！？]/);
+  
+  let coverLetter = "";
+  
+  // Opening statement
+  if (jobTitle) {
+    coverLetter += `저는 ${jobTitle} 포지션에 지원하는 지원자입니다.\n\n`;
+  } else {
+    coverLetter += "안녕하십니까. 귀하의 조직에 지원하게 된 지원자입니다.\n\n";
+  }
+  
+  // Experience and skills section
+  const experienceKeywords = ["경력", "경험", "년", "개월", "프로젝트", "개발", "담당", "참여"];
+  const skillKeywords = ["기술", "언어", "도구", "프레임워크", "라이브러리"];
+  
+  const experienceSentences = sentences.filter(s => 
+    experienceKeywords.some(keyword => s.includes(keyword))
+  );
+  
+  if (experienceSentences.length > 0) {
+    coverLetter += "【 주요 경력 및 경험 】\n";
+    experienceSentences.forEach(sentence => {
+      if (sentence.trim()) {
+        coverLetter += `• ${sentence.trim()}\n`;
+      }
+    });
+    coverLetter += "\n";
+  }
+  
+  // Skills and competencies
+  const skillSentences = sentences.filter(s => 
+    skillKeywords.some(keyword => s.includes(keyword)) ||
+    s.includes("React") || s.includes("JavaScript") || s.includes("Python") ||
+    s.includes("Java") || s.includes("TypeScript") || s.includes("Vue") ||
+    s.includes("Angular") || s.includes("Node.js")
+  );
+  
+  if (skillSentences.length > 0) {
+    coverLetter += "【 보유 기술 및 역량 】\n";
+    skillSentences.forEach(sentence => {
+      if (sentence.trim()) {
+        coverLetter += `• ${sentence.trim()}\n`;
+      }
+    });
+    coverLetter += "\n";
+  }
+  
+  // Goals and motivation
+  const motivationKeywords = ["목표", "꿈", "희망", "관심", "열정", "성장"];
+  const motivationSentences = sentences.filter(s => 
+    motivationKeywords.some(keyword => s.includes(keyword))
+  );
+  
+  if (motivationSentences.length > 0) {
+    coverLetter += "【 지원 동기 및 목표 】\n";
+    motivationSentences.forEach(sentence => {
+      if (sentence.trim()) {
+        coverLetter += `• ${sentence.trim()}\n`;
+      }
+    });
+    coverLetter += "\n";
+  }
+  
+  // Closing statement
+  coverLetter += "위와 같은 경험과 역량을 바탕으로 귀하의 조직에 기여하고 함께 성장하고 싶습니다. 면접 기회를 주신다면 더 자세한 이야기를 나누고 싶습니다.\n\n감사합니다.";
+  
+  // If no structured content was found, use the original text with formatting
+  if (!experienceSentences.length && !skillSentences.length && !motivationSentences.length) {
+    const mainContent = sentences.filter(s => s.trim().length > 10).slice(0, 3);
+    if (mainContent.length > 0) {
+      coverLetter = coverLetter.split('\n\n')[0] + "\n\n";
+      coverLetter += "【 자기소개 】\n";
+      mainContent.forEach(sentence => {
+        if (sentence.trim()) {
+          coverLetter += `${sentence.trim()}.\n`;
+        }
+      });
+      coverLetter += "\n귀하의 조직에서 저의 능력을 발휘하며 함께 성장하고 싶습니다.\n\n감사합니다.";
+    }
+  }
+  
+  return coverLetter;
 }
