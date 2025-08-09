@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>이력서 생성 (Replit DB)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+
+    <!-- 헤더 -->
+    <header>
+      <h1>몇 문장으로 이력서 만들기</h1>
+      <p class="muted">회원가입 정보(이름/전화/메일/주소)는 이력서 작성 시 자동으로 채워집니다.</p>
+      <div id="authBar" class="right"></div>
+    </header>
+
+    <!-- 회원가입 섹션 -->
+    <section id="signupSection" class="card hidden">
+      <h2>회원가입 (기본 정보)</h2>
+      <form id="signupForm" class="grid">
+        <label>이름
+          <input id="suName" required />
+        </label>
+        <label>전화번호
+          <input id="suPhone" placeholder="010-1234-5678" required />
+        </label>
+        <label class="full">이메일
+          <input id="suEmail" type="email" placeholder="you@example.com" required />
+        </label>
+        <label class="full">주소
+          <input id="suAddress" placeholder="서울시 ..." required />
+        </label>
+        <div class="row">
+          <button class="primary" type="submit">가입하기</button>
+          <button type="button" id="clearStorage">DB 초기화(전체)</button>
+        </div>
+      </form>
+      <p class="muted small">※ 데모 용으로 쿠키 세션 + Replit DB를 사용합니다.</p>
+    </section>
+
+    <!-- 이력서 빌더 섹션 -->
+    <section id="resumeSection" class="hidden">
+      <div class="grid-2">
+        <!-- 좌측: 입력/편집 -->
+        <div class="card">
+          <h2>자유 입력</h2>
+          <textarea id="freeText" rows="8" placeholder="예) 5년 경력의 데이터 분석가. 이름: 김OO. 연락처 010-..., email ...@....com. 서울 거주. 대시보드 자동화, ETL 설계 경험."></textarea>
+          <div class="row">
+            <button id="applyParsed" class="primary">자동 생성 내용 적용</button>
+            <button id="savePdf">인쇄/저장(PDF)</button>
+          </div>
+          <label class="small">
+            <input type="checkbox" id="syncProfile" />
+            이력서의 이름/전화/메일/주소를 내 프로필에도 반영
+          </label>
+        </div>
+
+        <!-- 좌측 하단: 상세 편집 -->
+        <div class="card">
+          <h2>기본 정보</h2>
+          <div class="grid">
+            <label>이름
+              <input id="rsName" />
+            </label>
+            <label>직무/포지션
+              <input id="rsTitle" />
+            </label>
+            <label>거주지(주소)
+              <input id="rsLocation" />
+            </label>
+            <label>연락처
+              <input id="rsPhone" />
+            </label>
+            <label class="full">이메일
+              <input id="rsEmail" />
+            </label>
+            <label class="full">요약
+              <textarea id="rsSummary" rows="3"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <!-- 우측: 미리보기 -->
+        <div class="card">
+          <h2>미리보기</h2>
+          <div id="preview" class="preview"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="/script.js" defer></script>
+</body>
+</html>

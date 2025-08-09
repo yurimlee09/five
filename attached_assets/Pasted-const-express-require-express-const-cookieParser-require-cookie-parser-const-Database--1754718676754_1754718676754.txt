@@ -1,0 +1,87 @@
+const express = require("express");
+const cookieParser = require("cookie-parser");
+const Database = require("@replit/database");
+const crypto = require("crypto");
+const path = require("path");
+
+const app = express();
+const db = new Database();
+
+app.use(express.json());
+app.use(cookieParser());
+app.use(express.static("public")); // /public 정적 서빙
+
+function newId() {
+  return crypto.randomBytes(16).toString("hex");
+}
+
+async function getSession(req) {
+  const token = req.cookies.token;
+  if (!token) return null;
+  const sess = await db.get(`sessions:${token}`);
+  if (!sess || !sess.userId) return null;
+  const user = await db.get(`users:${sess.userId}`);
+  if (!user) return null;
+  return { userId: sess.userId, user, token };
+}
+
+// 회원가입: 이름/전화/메일/주소 저장 + 세션 쿠키
+app.post("/api/signup", async (req, res) => {
+  const { name, phone, email, address } = req.body || {};
+  if (!name || !phone || !email || !address) {
+    return res.status(400).json({ error: "name/phone/email/address 모두 필요" });
+  }
+  const userId = newId();
+  const user = { userId, name, phone, email, address, createdAt: Date.now() };
+  await db.set(`users:${userId}`, user);
+
+  const token = newId();
+  await db.set(`sessions:${token}`, { userId, createdAt: Date.now() });
+  res.cookie("token", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: 30 * 24 * 60 * 60 * 1000
+  });
+  res.json({ ok: true });
+});
+
+// 내 정보 가져오기(로그인 상태 확인)
+app.get("/api/me", async (req, res) => {
+  const sess = await getSession(req);
+  if (!sess) return res.status(401).json({ error: "not signed in" });
+  res.json({ user: sess.user });
+});
+
+// 프로필 업데이트(이력서에서 역으로 반영할 때 사용)
+app.post("/api/profile", async (req, res) => {
+  const sess = await getSession(req);
+  if (!sess) return res.status(401).json({ error: "not signed in" });
+
+  const { name, phone, email, address } = req.body || {};
+  const updated = {
+    ...sess.user,
+    ...(name !== undefined && { name }),
+    ...(phone !== undefined && { phone }),
+    ...(email !== undefined && { email }),
+    ...(address !== undefined && { address }),
+    updatedAt: Date.now()
+  };
+  await db.set(`users:${sess.userId}`, updated);
+  res.json({ user: updated });
+});
+
+// 로그아웃
+app.post("/api/logout", async (req, res) => {
+  const token = req.cookies.token;
+  if (token) {
+    await db.delete(`sessions:${token}`).catch(() => {});
+    res.clearCookie("token");
+  }
+  res.json({ ok: true });
+});
+
+// Replit 호스팅 포트
+const port = process.env.PORT || 3000;
+app.listen(port, () => {
+  console.log("Server running on port", port);
+});
